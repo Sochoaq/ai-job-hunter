@@ -73,7 +73,7 @@ def process_and_save_application(orch: Orchestrator, company: str, position: str
 
     # Generar PDF de 1 página ATS
     safe_company = "".join(c for c in company if c.isalnum() or c in (" ", "_", "-")).strip().replace(" ", "_")
-    output_dir = os.path.join(os.path.dirname(__file__), "output")
+    output_dir = os.path.join(os.path.dirname(__file__), "output", safe_company)
     os.makedirs(output_dir, exist_ok=True)
     pdf_path = os.path.join(output_dir, f"CV_{FILE_PREFIX}_{safe_company}.pdf")
     cl_path = os.path.join(output_dir, f"Cover_Letter_{safe_company}.txt")
@@ -233,12 +233,16 @@ def menu_tracker():
                 print(f"[!] Error abriendo navegador: {e}")
         elif sub_act == "3":
             safe_c = "".join(c for c in app["company"] if c.isalnum() or c in (" ", "_", "-")).strip().replace(" ", "_")
-            pdf_path = os.path.join(os.path.dirname(__file__), "output", f"CV_{FILE_PREFIX}_{safe_c}.pdf")
+            base_output = os.path.join(os.path.dirname(__file__), "output")
+            pdf_path = os.path.join(base_output, safe_c, f"CV_{FILE_PREFIX}_{safe_c}.pdf")
             if not os.path.exists(pdf_path):
-                # Buscar cualquier PDF de esa empresa
-                output_dir = os.path.join(os.path.dirname(__file__), "output")
-                candidates = [os.path.join(output_dir, f) for f in os.listdir(output_dir) if safe_c.lower() in f.lower() and f.endswith(".pdf")]
-                pdf_path = candidates[0] if candidates else pdf_path
+                pdf_path_flat = os.path.join(base_output, f"CV_{FILE_PREFIX}_{safe_c}.pdf")
+                if os.path.exists(pdf_path_flat):
+                    pdf_path = pdf_path_flat
+                else:
+                    resolved = job_tracker.resolve_document_file(base_output, app["company"], "CV")
+                    if resolved:
+                        pdf_path = os.path.join(base_output, resolved)
 
             if os.path.exists(pdf_path):
                 try:
@@ -315,7 +319,7 @@ def menu_batch(orch: Orchestrator):
             continue
 
         safe_company = "".join(c for c in j['company'] if c.isalnum() or c in (" ", "_", "-")).strip().replace(" ", "_")
-        output_dir = os.path.join(os.path.dirname(__file__), "output")
+        output_dir = os.path.join(os.path.dirname(__file__), "output", safe_company)
         os.makedirs(output_dir, exist_ok=True)
         pdf_path = os.path.join(output_dir, f"CV_{FILE_PREFIX}_{safe_company}.pdf")
         cl_path = os.path.join(output_dir, f"Cover_Letter_{safe_company}.txt")

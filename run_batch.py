@@ -83,7 +83,7 @@ def execute_batch(source="multinationals", threshold=75, limit_per_cluster=2):
             continue
 
         safe_company = "".join(c for c in j["company"] if c.isalnum() or c in (" ", "_", "-")).strip().replace(" ", "_")
-        output_dir = os.path.join(os.path.dirname(__file__), "output")
+        output_dir = os.path.join(os.path.dirname(__file__), "output", safe_company)
         os.makedirs(output_dir, exist_ok=True)
         
         pdf_path = os.path.join(output_dir, f"CV_{FILE_PREFIX}_{safe_company}.pdf")

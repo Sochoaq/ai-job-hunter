@@ -76,11 +76,12 @@ def detect_track(title: str, tags: List[str], desc: str) -> str:
         return best_track
     return "HARDWARE_EMBEDDED" if any(w in weighted_text for w in ["proyecto", "automatizacion", "control"]) else "AI_ENGINEERING"
 
-def scout_linkedin_jobs(query: str, location: str = "Bogota, Colombia", limit: int = 10) -> List[Dict[str, Any]]:
-    """Consulta la API pública guest de LinkedIn para Colombia/Bogotá."""
+def scout_linkedin_jobs(query: str, location: str = "Bogota, Colombia", limit: int = 10, recent_week: bool = True) -> List[Dict[str, Any]]:
+    """Consulta la API pública guest de LinkedIn para Colombia/Bogotá (por defecto últimos 7 días)."""
     jobs = []
     try:
-        url = f"https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords={query.replace(' ', '+')}&location={location.replace(' ', '+')}&start=0"
+        tpr = "&f_TPR=r604800" if recent_week else ""
+        url = f"https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords={query.replace(' ', '+')}&location={location.replace(' ', '+')}{tpr}&start=0"
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",

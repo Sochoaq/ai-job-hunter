@@ -179,6 +179,9 @@ def generate_latex_timeline_source(candidate_info: Dict[str, Any], application_d
 \\titleformat{{\\section}}{{\\large\\bfseries\\color{{accent}}}}{{}}{{0em}}{{}}[\\vspace{{1pt}}\\titlerule]
 \\titlespacing{{\\section}}{{0pt}}{{9pt}}{{5pt}}
 
+\\setlength{{\\parindent}}{{0pt}}
+\\pagestyle{{empty}}
+
 \\newtcbox{{\\skillbadge}}{{
     on line, box align=base,
     colback=skillbg, colframe=skillbg,

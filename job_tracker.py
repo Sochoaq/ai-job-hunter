@@ -69,6 +69,24 @@ def resolve_document_file(output_dir: str, company: str, doc_type: str = "CV") -
         if cand in files:
             return cand
 
+    # Buscar dentro de subcarpetas por empresa (output/<Empresa>/<archivo>)
+    collapsed = re.sub(r"_+", "_", safe_comp)
+    collapsed_ascii = re.sub(r"_+", "_", safe_comp_ascii)
+    folder_candidates = list(dict.fromkeys(c for c in (safe_comp, safe_comp_ascii, collapsed, collapsed_ascii, safe_two, first_word) if c))
+    extra_cands = []
+    if doc_type == "CV":
+        extra_cands = [f"CV_{file_prefix}_{collapsed}.pdf", f"CV_{file_prefix}_{collapsed_ascii}.pdf"]
+    else:
+        extra_cands = [f"Cover_Letter_{collapsed}.pdf", f"Cover_Letter_{collapsed_ascii}.pdf", f"Cover_Letter_{collapsed}.txt", f"Cover_Letter_{collapsed_ascii}.txt"]
+    all_cands = list(dict.fromkeys(candidates + extra_cands))
+    for folder in folder_candidates:
+        sub_dir = os.path.join(output_dir, folder)
+        if os.path.isdir(sub_dir):
+            sub_files = set(os.listdir(sub_dir))
+            for cand in all_cands:
+                if cand in sub_files:
+                    return f"{folder}/{cand}"
+
     return None
 
 def init_db():
